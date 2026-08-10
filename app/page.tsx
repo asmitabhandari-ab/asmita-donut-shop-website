@@ -1,71 +1,111 @@
-'use client'
-
-import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, Check, ChevronDown, Clock3, Heart, Menu, Minus, Plus, ShoppingBag, Sparkles, Star, X } from 'lucide-react'
-
-type Product = { id: number; name: string; category: string; price: number; image: string; description: string }
-type CartItem = Product & { quantity: number }
-type Payment = 'eSewa' | 'Khalti' | 'IME Pay' | 'Global IME Bank' | 'Cash on delivery' | 'Card'
-
-const products: Product[] = [
-  { id: 1, name: 'Strawberry Glaze', category: 'Classics', price: 4.5, image: 'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=900&q=85', description: 'Fresh strawberry glaze, vanilla bean drizzle, rainbow crunch.' },
-  { id: 2, name: 'Pistachio Cloud', category: 'Signature', price: 5.5, image: 'https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=900&q=85', description: 'Toasted pistachio cream, flaky salt, soft vanilla crumb.' },
-  { id: 3, name: 'Dark Cocoa Sea Salt', category: 'Signature', price: 5, image: 'https://images.unsplash.com/photo-1558839653-17f53527c41b?q=80&w=1025&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', description: 'Deep cocoa glaze, chocolate cake, a little sea salt.' },
-  { id: 4, name: 'Cinnamon Sugar', category: 'Classics', price: 4, image: 'https://images.unsplash.com/photo-1556913396-7a3c459ef68e?auto=format&fit=crop&w=900&q=85', description: 'Warm cinnamon, raw sugar, and a cloud-soft brioche ring.' },
-  { id: 5, name: 'Lemon Meringue', category: 'Seasonal', price: 5.5, image: 'https://images.unsplash.com/photo-1582058091505-f87a2e55a40f?auto=format&fit=crop&w=900&q=85', description: 'Bright lemon curd, torched meringue, candied citrus.' },
-  { id: 6, name: 'Maple Pecan', category: 'Signature', price: 5, image: 'https://images.unsplash.com/photo-1626094309830-abbb0c99da4a?auto=format&fit=crop&w=900&q=85', description: 'Maple glaze, toasted pecans, brown butter finish.' },
-  { id: 7, name: 'Vanilla Sprinkle', category: 'Classics', price: 4, image: 'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=850&q=80', description: 'Silky vanilla icing and a joyful confetti finish.' },
-  { id: 8, name: 'Raspberry Rose', category: 'Signature', price: 5.75, image: 'https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=850&q=80', description: 'Tart raspberry jam, rose glaze, freeze-dried berries.' },
-  { id: 9, name: 'Mango Chili', category: 'Seasonal', price: 5.25, image: 'https://plus.unsplash.com/premium_photo-1695055513729-95bb87763450?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', description: 'Mango glaze with a bright, cheeky chili sparkle.' },
-  { id: 10, name: 'Coconut Cream', category: 'Vegan', price: 5.25, image: 'https://images.unsplash.com/photo-1519915028121-7d3463d20b13?auto=format&fit=crop&w=850&q=80', description: 'Plant-based brioche, coconut cream, toasted flakes.' },
-  { id: 11, name: 'Boston Cream', category: 'Filled', price: 5.5, image: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=850&q=80', description: 'Vanilla custard inside, glossy chocolate cap on top.' },
-  { id: 12, name: 'Salted Caramel', category: 'Filled', price: 5.5, image: 'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=850&q=80', description: 'Soft caramel center, brown sugar glaze, sea salt.' },
-]
-const categories = ['All donuts', 'Classics', 'Signature', 'Seasonal', 'Vegan', 'Filled']
-const payments: Payment[] = ['eSewa', 'Khalti', 'IME Pay', 'Global IME Bank', 'Cash on delivery', 'Card']
+import { ArrowRight, Sparkles, Star } from 'lucide-react'
+import ShopClient from '@/components/shop/ShopClient'
 
 export default function Page() {
-  const [activeCategory, setActiveCategory] = useState('All donuts')
-  const [cart, setCart] = useState<CartItem[]>([])
-  const [favorites, setFavorites] = useState<number[]>([])
-  const [cartOpen, setCartOpen] = useState(false)
-  const [favoritesOpen, setFavoritesOpen] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [checkoutOpen, setCheckoutOpen] = useState(false)
-  const [ordered, setOrdered] = useState(false)
-  const [processing, setProcessing] = useState(false)
-  const [payment, setPayment] = useState<Payment>('eSewa')
-  const [fulfillment, setFulfillment] = useState<'delivery' | 'pickup'>('delivery')
-  const [form, setForm] = useState({ name: '', phone: '', address: '' })
+  return (
+    <main id="top" className="min-h-screen overflow-x-hidden bg-background text-foreground">
+      <div className="bg-primary px-4 py-2 text-center font-mono text-[10px] uppercase tracking-[0.18em] text-primary-foreground">
+        Free local delivery on orders over $35 · baked fresh every morning
+      </div>
 
-  useEffect(() => { try { setFavorites(JSON.parse(localStorage.getItem('doughjoy-favorites') || '[]')) } catch {} }, [])
-  useEffect(() => { localStorage.setItem('doughjoy-favorites', JSON.stringify(favorites)) }, [favorites])
-  const filteredProducts = useMemo(() => activeCategory === 'All donuts' ? products : products.filter((p) => p.category === activeCategory), [activeCategory])
-  const favoriteProducts = products.filter((p) => favorites.includes(p.id))
-  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0)
-  const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
-  const delivery = fulfillment === 'delivery' && subtotal < 35 ? 3.5 : 0
-  const total = subtotal + delivery
+      <section className="mx-auto grid max-w-7xl items-center gap-10 px-5 pb-16 pt-8 lg:grid-cols-[0.9fr_1.1fr] lg:px-10 lg:pb-24 lg:pt-12">
+        <div className="max-w-xl">
+          <p className="mb-5 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-accent">
+            <Sparkles size={14} /> Made for your happy place
+          </p>
+          <h1 className="font-serif text-6xl font-black leading-[0.9] tracking-[-0.05em] text-primary sm:text-7xl lg:text-[100px]">
+            Life is <span className="text-accent">short.</span><br />Eat the donut.
+          </h1>
+          <p className="mt-7 max-w-md text-base leading-7 text-muted-foreground">
+            Small-batch brioche donuts, big flavors, and absolutely no boring bites. We make the kind of joy you can hold in one hand.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href="#shop" className="inline-flex items-center gap-3 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5">
+              Shop the drop <ArrowRight size={16} />
+            </a>
+            <a href="#story" className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-semibold hover:bg-muted">
+              Our story
+            </a>
+          </div>
+          <div className="mt-10 flex items-center gap-5 border-t border-border pt-5">
+            <div className="flex -space-x-2">
+              <img className="h-8 w-8 rounded-full border-2 border-background object-cover" src="https://i.pravatar.cc/80?img=32" alt="Happy customer" />
+              <img className="h-8 w-8 rounded-full border-2 border-background object-cover" src="https://i.pravatar.cc/80?img=47" alt="Happy customer" />
+              <img className="h-8 w-8 rounded-full border-2 border-background object-cover" src="https://i.pravatar.cc/80?img=12" alt="Happy customer" />
+            </div>
+            <div>
+              <div className="flex items-center gap-1 text-accent">
+                <Star size={12} fill="currentColor" />
+                <Star size={12} fill="currentColor" />
+                <Star size={12} fill="currentColor" />
+                <Star size={12} fill="currentColor" />
+                <Star size={12} fill="currentColor" />
+              </div>
+              <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                Loved by local donut fans every morning.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="relative overflow-hidden rounded-[2.5rem] bg-muted p-4 sm:p-6 lg:p-8">
+          <img
+            src="https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=900&q=85"
+            alt="Fresh donuts being prepared"
+            className="h-full w-full rounded-[2rem] object-cover"
+          />
+        </div>
+      </section>
 
-  function addToCart(product: Product) { setCart((current) => { const found = current.find((item) => item.id === product.id); return found ? current.map((item) => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item) : [...current, { ...product, quantity: 1 }] }); setCartOpen(true) }
-  function updateQuantity(id: number, change: number) { setCart((current) => current.flatMap((item) => item.id === id ? (item.quantity + change > 0 ? [{ ...item, quantity: item.quantity + change }] : []) : [item])) }
-  function toggleFavorite(id: number) { setFavorites((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]) }
-  function startCheckout() { setCartOpen(false); setCheckoutOpen(true) }
-  function placeOrder() { if (!form.name || !form.phone || (fulfillment === 'delivery' && !form.address)) return; setProcessing(true); window.setTimeout(() => { setProcessing(false); setCheckoutOpen(false); setOrdered(true); setCart([]) }, 1200) }
+      <ShopClient />
 
-  return <main id="top" className="min-h-screen overflow-x-hidden bg-background text-foreground">
-    <div className="bg-primary px-4 py-2 text-center font-mono text-[10px] uppercase tracking-[0.18em] text-primary-foreground">Free local delivery on orders over $35 · baked fresh every morning</div>
-    <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 lg:px-10"><link rel="icon" type="image/svg+xml" href="https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=1400&q=90" /><a href="#top" className="inline-flex items-center gap-3 text-primary" aria-label="Dough Joy home"><img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=1400&q=90" alt="Dough Joy donuts" className="h-10 w-10 rounded-full object-cover" /><span className="font-serif text-2xl font-black tracking-tight">DOUGH<span className="text-accent">•</span>JOY</span></a><nav className="hidden items-center gap-8 text-sm font-medium md:flex"><a href="#shop" className="hover:text-accent">Shop</a><a href="#story" className="hover:text-accent">Our story</a><a href="#visit" className="hover:text-accent">Visit us</a></nav><div className="flex items-center gap-2"><button onClick={() => setFavoritesOpen(true)} className="relative flex size-10 items-center justify-center rounded-full border border-border hover:bg-muted" aria-label={`Open favorites with ${favorites.length} items`}><Heart size={18} fill={favorites.length ? 'currentColor' : 'none'} />{favorites.length > 0 && <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-accent font-mono text-[10px] text-accent-foreground">{favorites.length}</span>}</button><button onClick={() => setCartOpen(true)} className="relative flex size-10 items-center justify-center rounded-full border border-border hover:bg-muted" aria-label={`Open cart with ${cartCount} items`}><ShoppingBag size={18} />{cartCount > 0 && <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-accent font-mono text-[10px] text-accent-foreground">{cartCount}</span>}</button><button onClick={() => setMenuOpen(!menuOpen)} className="flex size-10 items-center justify-center rounded-full border border-border md:hidden" aria-label="Toggle navigation">{menuOpen ? <X size={18} /> : <Menu size={18} />}</button></div></header>
-    {menuOpen && <nav className="flex flex-col gap-4 border-y border-border px-5 py-5 text-sm md:hidden"><a href="#shop" onClick={() => setMenuOpen(false)}>Shop</a><a href="#story" onClick={() => setMenuOpen(false)}>Our story</a><a href="#visit" onClick={() => setMenuOpen(false)}>Visit us</a><button className="text-left" onClick={() => { setMenuOpen(false); setFavoritesOpen(true) }}>Favorites ({favorites.length})</button></nav>}
-    <section className="mx-auto grid max-w-7xl items-center gap-10 px-5 pb-16 pt-8 lg:grid-cols-[0.9fr_1.1fr] lg:px-10 lg:pb-24 lg:pt-12"><div className="max-w-xl"><p className="mb-5 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-accent"><Sparkles size={14} /> Made for your happy place</p><h1 className="font-serif text-6xl font-black leading-[0.9] tracking-[-0.05em] text-primary sm:text-7xl lg:text-[100px]">Life is <span className="text-accent">short.</span><br />Eat the donut.</h1><p className="mt-7 max-w-md text-base leading-7 text-muted-foreground">Small-batch brioche donuts, big flavors, and absolutely no boring bites. We make the kind of joy you can hold in one hand.</p><div className="mt-8 flex flex-wrap gap-3"><a href="#shop" className="inline-flex items-center gap-3 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5">Shop the drop <ArrowRight size={16} /></a><a href="#story" className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-semibold hover:bg-muted">Our story</a></div><div className="mt-10 flex items-center gap-5 border-t border-border pt-5"><div className="flex -space-x-2"><img className="size-8 rounded-full border-2 border-background object-cover" src="https://i.pravatar.cc/80?img=32" alt="Happy customer" /><img className="size-8 rounded-full border-2 border-background object-cover" src="https://i.pravatar.cc/80?img=47" alt="Happy customer" /><img className="size-8 rounded-full border-2 border-background object-cover" src="https://i.pravatar.cc/80?img=12" alt="Happy customer" /></div><div><div className="flex items-center gap-1 text-accent"><Star size={12} fill="currentColor" /><Star size={12} fill="currentColor" /><Star size={12} fill="currentColor" /><Star size={12} fill="currentColor" /><Star size={12} fill="currentColor" /></div><p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">4.9 from 2,400+ donut lovers</p></div></div></div><div className="relative min-h-[430px] lg:min-h-[560px]"><div className="absolute inset-0 rotate-2 overflow-hidden rounded-[2rem] bg-muted"><img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=1400&q=90" alt="A box of colorful glazed donuts" className="size-full object-cover" /></div><div className="absolute -bottom-4 -left-4 flex max-w-[180px] -rotate-3 items-center gap-3 rounded-2xl bg-secondary p-4 shadow-xl"><div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground"><Clock3 size={18} /></div><p className="font-mono text-[10px] uppercase leading-4 tracking-wide">Baked fresh<br />daily at 5:00 am</p></div></div></section>
-    <section id="shop" className="scroll-mt-5 bg-secondary px-5 py-16 lg:px-10 lg:py-24"><div className="mx-auto max-w-7xl"><div className="flex flex-col justify-between gap-6 md:flex-row md:items-end"><div><p className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent">The good stuff</p><h2 className="mt-3 font-serif text-5xl font-black tracking-[-0.04em] text-primary">Pick your joy.</h2></div><p className="max-w-xs text-sm leading-6 text-muted-foreground">Every donut starts with our signature 24-hour brioche dough. Then we get a little carried away.</p></div><div className="mt-8 flex gap-2 overflow-x-auto pb-2">{categories.map((category) => <button key={category} onClick={() => setActiveCategory(category)} className={`shrink-0 rounded-full px-4 py-2 text-sm transition-colors ${activeCategory === category ? 'bg-primary text-primary-foreground' : 'border border-border text-muted-foreground hover:bg-background'}`}>{category}</button>)}</div><div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{filteredProducts.map((product) => <article key={product.id} className="group overflow-hidden rounded-2xl bg-background"><div className="relative aspect-[1.08] overflow-hidden bg-muted"><img src={product.image} alt={product.name} className="size-full object-cover transition-transform duration-500 group-hover:scale-105" /><button onClick={() => toggleFavorite(product.id)} className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-background/90 text-primary hover:bg-accent hover:text-accent-foreground" aria-label={`${favorites.includes(product.id) ? 'Remove' : 'Add'} ${product.name} ${favorites.includes(product.id) ? 'from' : 'to'} favorites`}><Heart size={16} fill={favorites.includes(product.id) ? 'currentColor' : 'none'} /></button><span className="absolute bottom-3 left-3 rounded-full bg-background/90 px-3 py-1 font-mono text-[9px] uppercase tracking-wider text-primary">{product.category}</span></div><div className="flex items-start justify-between gap-3 p-5"><div><h3 className="font-serif text-xl font-bold text-primary">{product.name}</h3><p className="mt-1 text-sm leading-5 text-muted-foreground">{product.description}</p><p className="mt-3 font-mono text-sm font-bold text-primary">${product.price.toFixed(2)}</p></div><button onClick={() => addToCart(product)} className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground hover:bg-accent" aria-label={`Add ${product.name} to cart`}><Plus size={18} /></button></div></article>)}</div></div></section>
-    <section id="story" className="mx-auto grid max-w-7xl scroll-mt-5 items-center gap-10 px-5 py-16 lg:grid-cols-2 lg:gap-20 lg:px-10 lg:py-24"><div className="order-2 lg:order-1"><p className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent">A little background</p><h2 className="mt-3 max-w-lg font-serif text-5xl font-black leading-[0.95] tracking-[-0.04em] text-primary">Good dough.<br /><span className="text-accent">Good mood.</span></h2><p className="mt-6 max-w-md text-base leading-7 text-muted-foreground">Dough Joy started with a tiny kitchen, a very late-night craving, and a belief that the best moments are usually a little messy. Today, we still make every batch by hand and glaze every ring with intention.</p><a href="#visit" className="mt-7 inline-flex items-center gap-2 font-semibold text-primary underline decoration-accent decoration-2 underline-offset-4">Come say hi <ArrowRight size={15} /></a></div><div className="order-1 grid grid-cols-2 gap-4 lg:order-2"><img className="mt-8 aspect-[0.8] rounded-2xl object-cover" src="https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=700&q=85" alt="Fresh donuts being prepared" /><img className="aspect-[0.8] rounded-2xl object-cover" src="https://images.unsplash.com/photo-1519915028121-7d3463d20b13?auto=format&fit=crop&w=700&q=85" alt="Baker preparing pastries" /></div></section>
-    <section id="visit" className="scroll-mt-5 bg-primary px-5 py-16 text-primary-foreground lg:px-10 lg:py-20"><div className="mx-auto flex max-w-7xl flex-col justify-between gap-10 md:flex-row md:items-end"><div><p className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent">The neighborhood lineup</p><h2 className="mt-3 max-w-xl font-serif text-5xl font-black leading-[0.95] tracking-[-0.04em]">Find your<br /><span className="text-accent">happy place.</span></h2></div><div className="grid gap-5 text-sm text-primary-foreground/70 sm:grid-cols-2"><div><p className="mb-2 font-mono text-[10px] uppercase tracking-wider text-accent">Eastside</p><p>242 Juniper Street<br />Mon–Sun · 7am–2pm</p></div><div><p className="mb-2 font-mono text-[10px] uppercase tracking-wider text-accent">Market Hall</p><p>18 Main Street<br />Mon–Fri · 8am–4pm</p></div></div></div></section>
-    <footer className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between lg:px-10"><p className="font-serif text-lg font-bold text-primary">DOUGH<span className="text-accent">•</span>JOY</p><p>© 2026 Dough Joy Bakery. Made with butter by Asmita Bhandari ❤️</p><div className="flex gap-5"><a href="#top" className="hover:text-primary">Instagram</a><a href="#top" className="hover:text-primary">Contact</a></div></footer>
+      <section id="story" className="mx-auto grid max-w-7xl scroll-mt-5 items-center gap-10 px-5 py-16 lg:grid-cols-2 lg:gap-20 lg:px-10 lg:py-24">
+        <div className="order-2 lg:order-1">
+          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent">A little background</p>
+          <h2 className="mt-3 max-w-lg font-serif text-5xl font-black leading-[0.95] tracking-[-0.04em] text-primary">
+            Good dough.<br /><span className="text-accent">Good mood.</span>
+          </h2>
+          <p className="mt-6 max-w-md text-base leading-7 text-muted-foreground">
+            Dough Joy started with a tiny kitchen, a very late-night craving, and a belief that the best moments are usually a little messy. Today, we still make every batch by hand and glaze every ring with intention.
+          </p>
+          <a href="#visit" className="mt-7 inline-flex items-center gap-2 font-semibold text-primary underline decoration-accent decoration-2 underline-offset-4">
+            Come say hi <ArrowRight size={15} />
+          </a>
+        </div>
+        <div className="order-1 grid grid-cols-2 gap-4 lg:order-2">
+          <img className="mt-8 aspect-[0.8] rounded-2xl object-cover" src="https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=700&q=85" alt="Fresh donuts being prepared" />
+          <img className="aspect-[0.8] rounded-2xl object-cover" src="https://images.unsplash.com/photo-1519915028121-7d3463d20b13?auto=format&fit=crop&w=700&q=85" alt="Baker preparing pastries" />
+        </div>
+      </section>
 
-    {(cartOpen || favoritesOpen) && <div className="fixed inset-0 z-50"><button className="absolute inset-0 bg-primary/40 backdrop-blur-sm" onClick={() => { setCartOpen(false); setFavoritesOpen(false) }} aria-label="Close panel overlay" /><aside className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-background p-6 shadow-2xl"><div className="flex items-center justify-between border-b border-border pb-5"><div><p className="font-mono text-[10px] uppercase tracking-widest text-accent">{favoritesOpen ? 'Saved for later' : 'Your order'}</p><h2 className="mt-1 font-serif text-3xl font-black text-primary">{favoritesOpen ? 'Your favorites' : 'The joy bag'}</h2></div><button onClick={() => { setCartOpen(false); setFavoritesOpen(false) }} className="flex size-9 items-center justify-center rounded-full border border-border" aria-label="Close panel"><X size={17} /></button></div>{favoritesOpen ? <div className="flex flex-1 flex-col gap-4 overflow-y-auto py-6">{favoriteProducts.length === 0 ? <div className="flex flex-1 flex-col items-center justify-center text-center"><Heart size={38} strokeWidth={1} className="text-muted-foreground" /><p className="mt-4 font-serif text-2xl font-bold text-primary">Nothing saved yet.</p><p className="mt-2 text-sm leading-6 text-muted-foreground">Tap the heart on any donut to keep it close.</p><button onClick={() => { setFavoritesOpen(false); document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }) }} className="mt-6 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">Find favorites</button></div> : favoriteProducts.map((item) => <div key={item.id} className="flex gap-3 rounded-xl border border-border p-3"><img className="size-20 rounded-xl object-cover" src={item.image} alt={item.name} /><div className="min-w-0 flex-1"><h3 className="font-serif font-bold text-primary">{item.name}</h3><p className="mt-1 font-mono text-xs text-muted-foreground">${item.price.toFixed(2)}</p><div className="mt-3 flex gap-2"><button onClick={() => addToCart(item)} className="rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">Add to bag</button><button onClick={() => toggleFavorite(item.id)} className="rounded-full border border-border px-3 py-1.5 text-xs">Remove</button></div></div></div>)}</div> : <>{cart.length === 0 ? <div className="flex flex-1 flex-col items-center justify-center text-center"><ShoppingBag className="text-muted-foreground" size={38} strokeWidth={1} /><p className="mt-4 font-serif text-2xl font-bold text-primary">It&apos;s a little empty.</p><p className="mt-2 text-sm leading-6 text-muted-foreground">Add something sweet and we&apos;ll get it boxed up fresh.</p><button onClick={() => { setCartOpen(false); document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }) }} className="mt-6 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">Browse donuts</button></div> : <><div className="flex flex-1 flex-col gap-5 overflow-y-auto py-6">{cart.map((item) => <div key={item.id} className="flex gap-3"><img className="size-20 rounded-xl object-cover" src={item.image} alt={item.name} /><div className="min-w-0 flex-1"><div className="flex justify-between gap-2"><div><h3 className="truncate font-serif font-bold text-primary">{item.name}</h3><p className="mt-1 font-mono text-xs text-muted-foreground">${item.price.toFixed(2)}</p></div><p className="font-mono text-sm font-bold text-primary">${(item.price * item.quantity).toFixed(2)}</p></div><div className="mt-3 flex w-fit items-center gap-3 rounded-full border border-border px-2 py-1"><button onClick={() => updateQuantity(item.id, -1)} aria-label={`Decrease ${item.name}`}><Minus size={13} /></button><span className="font-mono text-xs">{item.quantity}</span><button onClick={() => updateQuantity(item.id, 1)} aria-label={`Increase ${item.name}`}><Plus size={13} /></button></div></div></div>)}</div><div className="border-t border-border pt-5"><div className="flex justify-between font-mono text-sm"><span>Subtotal</span><span>${subtotal.toFixed(2)}</span></div><button onClick={startCheckout} className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3.5 text-sm font-semibold text-primary-foreground">Continue to checkout <ArrowRight size={15} /></button></div></>}</>}</aside></div>}
+      <section id="visit" className="scroll-mt-5 bg-primary px-5 py-16 text-primary-foreground lg:px-10 lg:py-20">
+        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-10 md:flex-row md:items-end">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent">The neighborhood lineup</p>
+            <h2 className="mt-3 max-w-xl font-serif text-5xl font-black leading-[0.95] tracking-[-0.04em]">
+              Find your<br /><span className="text-accent">happy place.</span>
+            </h2>
+          </div>
+          <div className="grid gap-5 text-sm text-primary-foreground/70 sm:grid-cols-2">
+            <div>
+              <p className="mb-2 font-mono text-[10px] uppercase tracking-wider text-accent">Eastside</p>
+              <p>242 Juniper Street<br />Mon–Sun · 7am–2pm</p>
+            </div>
+            <div>
+              <p className="mb-2 font-mono text-[10px] uppercase tracking-wider text-accent">Market Hall</p>
+              <p>18 Main Street<br />Mon–Fri · 8am–4pm</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
-    {checkoutOpen && <div className="fixed inset-0 z-[60] overflow-y-auto bg-primary/50 p-4 backdrop-blur-sm sm:p-8"><div className="mx-auto w-full max-w-2xl rounded-3xl bg-background p-6 shadow-2xl sm:p-8"><div className="flex items-start justify-between"><div><p className="font-mono text-[10px] uppercase tracking-widest text-accent">Demo checkout</p><h2 className="mt-1 font-serif text-4xl font-black text-primary">Make it yours.</h2><p className="mt-2 text-sm text-muted-foreground">No real payment will be processed.</p></div><button onClick={() => setCheckoutOpen(false)} className="flex size-9 items-center justify-center rounded-full border border-border" aria-label="Close checkout"><X size={17} /></button></div><div className="mt-7 grid gap-7 md:grid-cols-[1.2fr_0.8fr]"><div className="flex flex-col gap-5"><div><p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-accent">Fulfillment</p><div className="grid grid-cols-2 gap-2">{(['delivery', 'pickup'] as const).map((option) => <button key={option} onClick={() => setFulfillment(option)} className={`rounded-xl border px-3 py-3 text-left text-sm capitalize ${fulfillment === option ? 'border-accent bg-accent/10 text-primary' : 'border-border'}`}>{option}<span className="mt-1 block text-xs text-muted-foreground">{option === 'delivery' ? 'To your door' : 'Eastside shop'}</span></button>)}</div></div><div className="grid gap-3"><p className="font-mono text-[10px] uppercase tracking-widest text-accent">Your details</p><input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Full name" className="rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-ring" /><input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Phone number" className="rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-ring" />{fulfillment === 'delivery' && <input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} placeholder="Delivery address" className="rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-ring" />}</div><div><p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-accent">Choose payment</p><div className="grid grid-cols-2 gap-2">{payments.map((option) => <button key={option} onClick={() => setPayment(option)} className={`flex items-center justify-between rounded-xl border px-3 py-3 text-left text-xs ${payment === option ? 'border-accent bg-accent/10 font-semibold' : 'border-border'}`}>{option}{payment === option && <Check size={14} className="text-accent" />}</button>)}</div><p className="mt-2 text-xs text-muted-foreground">Demo only: {payment} selection simulates a successful payment.</p></div></div><div className="h-fit rounded-2xl bg-secondary p-5"><p className="font-mono text-[10px] uppercase tracking-widest text-accent">Order summary</p><div className="mt-4 flex flex-col gap-3 border-b border-border pb-4">{cart.map((item) => <div key={item.id} className="flex justify-between gap-3 text-sm"><span>{item.quantity} × {item.name}</span><span className="font-mono">${(item.price * item.quantity).toFixed(2)}</span></div>)}</div><div className="mt-4 flex justify-between text-sm"><span>Delivery</span><span className="font-mono">{delivery ? `$${delivery.toFixed(2)}` : 'Free'}</span></div><div className="mt-3 flex justify-between font-serif text-xl font-bold text-primary"><span>Total</span><span>${total.toFixed(2)}</span></div><button disabled={processing} onClick={placeOrder} className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3.5 text-sm font-semibold text-primary-foreground disabled:opacity-60">{processing ? 'Preparing your joy...' : `Pay with ${payment}`} {!processing && <ArrowRight size={15} />}</button></div></div></div></div>}
-    {ordered && <div className="fixed inset-0 z-[70] flex items-center justify-center bg-primary/50 p-5 backdrop-blur-sm"><div className="w-full max-w-md rounded-3xl bg-background p-8 text-center shadow-2xl"><div className="mx-auto flex size-14 items-center justify-center rounded-full bg-accent text-accent-foreground"><Check size={26} /></div><p className="mt-5 font-mono text-[10px] uppercase tracking-widest text-accent">Demo payment successful</p><h2 className="mt-2 font-serif text-4xl font-black text-primary">You&apos;re in!</h2><p className="mx-auto mt-3 max-w-xs text-sm leading-6 text-muted-foreground">Your {payment} checkout was simulated successfully. Your donuts will be waiting.</p><button onClick={() => setOrdered(false)} className="mt-6 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground">Back to the bakery</button></div></div>}
-  </main>
+      <footer className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between lg:px-10">
+        <p className="font-serif text-lg font-bold text-primary">DOUGH<span className="text-accent">•</span>JOY</p>
+        <p>© 2026 Dough Joy Bakery. Made with butter by Asmita Bhandari ❤️</p>
+        <div className="flex gap-5">
+          <a href="#top" className="hover:text-primary">Instagram</a>
+          <a href="#top" className="hover:text-primary">Contact</a>
+        </div>
+      </footer>
+    </main>
+  )
 }
