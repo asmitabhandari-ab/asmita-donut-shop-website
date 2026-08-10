@@ -1,0 +1,67 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: 'DM Sans', 'DM Sans Fallback';
+  --font-serif: 'Fraunces', 'Fraunces Fallback';
+  --font-mono: 'DM Mono', 'DM Mono Fallback';
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+:root {
+  color-scheme: light;
+  --background: oklch(0.985 0.012 75);
+  --foreground: oklch(0.22 0.035 35);
+  --card: oklch(0.99 0.008 75);
+  --card-foreground: oklch(0.22 0.035 35);
+  --popover: oklch(0.99 0.008 75);
+  --popover-foreground: oklch(0.22 0.035 35);
+  --primary: oklch(0.25 0.045 35);
+  --primary-foreground: oklch(0.985 0.012 75);
+  --secondary: oklch(0.93 0.035 78);
+  --secondary-foreground: oklch(0.25 0.045 35);
+  --muted: oklch(0.94 0.022 76);
+  --muted-foreground: oklch(0.51 0.035 45);
+  --accent: oklch(0.68 0.19 10);
+  --accent-foreground: oklch(0.99 0.008 75);
+  --border: oklch(0.86 0.035 70);
+  --input: oklch(0.86 0.035 70);
+  --ring: oklch(0.68 0.19 10);
+  --destructive: oklch(0.58 0.2 25);
+  --radius: 0.8rem;
+}
+
+* { @apply border-border outline-ring/50; }
+html { background: var(--background); scroll-behavior: smooth; }
+body { @apply bg-background text-foreground font-sans; }
+button, a, input { transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, transform 180ms ease, opacity 180ms ease; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+::selection { background: var(--accent); color: var(--accent-foreground); }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
