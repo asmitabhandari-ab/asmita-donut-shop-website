@@ -109,6 +109,7 @@ export default function ShopClient() {
     <section id="shop" className="scroll-mt-5 bg-secondary px-5 py-16 lg:px-10 lg:py-24">
       <div className="mx-auto max-w-7xl">
         <header className="mx-auto flex max-w-7xl items-center justify-between py-5 lg:px-0">
+          <link rel="icon" type="image/svg+xml" href="https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=900&q=85" />
           <a href="#top" className="inline-flex items-center gap-3 text-primary" aria-label="Dough Joy home">
             <div className="relative h-10 w-10 overflow-hidden rounded-full border border-border bg-muted">
               <Image
